@@ -216,6 +216,59 @@ oneway.test(formula = daysmenthlthnotgood ~ income, data=brfss)
 ```
 
 Here, we will assume a 95% confidence level. As we can see, the p-value from this test is less than $2.2 \times 10^{-16}$. Therefore, because the p-value is less than the significance level of 0.05, we can reject our null hypothesis and conclude that the mean number of bad mental health days is different in at least one of the income groups.
+From this test we can conclude that, yes, the average number of bad mental health days is different in at least one of the income brackets. Now we want to know which one or ones are different. To do this we can run a pairwise t-test.
+
+
+First we need to state our hypotheses for each pair of mean days of poor mental health in each income group. These will be the same for each pair but with different values for mu one and mu two.
+
+
+
+
+$$H_0:  \mu_1 = \mu_2 $$
+$$H_A:  \mu_1 \neq \mu_2 $$
+
+
+
+
+Next we need to state and verify the necessary assumptions needed to run this type to test. We need to assume independence of the data within and between each income category and normality of the number of days within the category as well. Both of these conditions are satisfied as we have verified them for the previous ANOVA test we ran.
+
+
+ Now, we want to run a pairwise Welch's t-test, which will allow us to compare the p-values of the mental health in each group. We also need to use the bonferroni correction to compensate for the greater rise of type one errors due to the number of pairwise tests we are running.
+
+
+
+
+```{r}
+pairwise.t.test(x = brfss$daysmenthlthnotgood, g = brfss$income, p.adjust.method = "bonferroni", pool.sd = FALSE)
+```
+
+
+Based on the output of this test, we can see that all of the p-values are less than the standard significance level of 0.05. This means that we can reject the null hypothesis for every pair of values and conclude that all of the income groups have a different average number of poor mental health days. To see this visually, we can make a plot of the mean number of bad mental health days in the financial bracket.
+
+
+```{r}
+unique(brfss$income)
+income_order <- c(
+  "Less than $10000",
+  "$10000 to $14999",
+  "$15000 to $19999",
+  "$20000 to $24999",
+  "$25000 to $34999",
+  "$35000 to $49999",
+  "$50000 to $74999",
+  "$75000 to $99999",
+  "$100000 to $149999",
+  "$150000 to $199999",
+  "$200000 or more"
+)
+brfss$income <- factor(brfss$income, levels = income_order)
+means <- tapply(brfss$daysmenthlthnotgood, brfss$income, mean, na.rm = TRUE)
+plot(means, main = "Mean bad mental days in last 30 days vs Income", ylab = "Bad Mental Health Days", xlab = "Income")
+axis(1, at = seq_along(means), labels = names(means), las = 2)
+```
+
+
+This graph shows a negative relationship between days of poor mental health and income. Therefore, we can gather that people who have more income tend to have less bad mental health days. This could be due to a variety of factors. People with more income might be able to afford better mental health care, while lower income groups cannot. If someone had more money they also might be able to take time off of work or spend money on experiences or possessions to make them happier. Additionally, individuals who have a greater income might spend less time worrying about their finances, which is a very real concern of people who are struggling financially. As these are only some of the possible reasons for this trend, we cannot conclude anything about the cause of this trend and more research would be needed. But we are able to conclude that lower income is correlated with worse mental health.
 
 5. Is there a difference in average days where mental health is not good for respondents across each of the BMI categories for adults. 
 
