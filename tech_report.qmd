@@ -321,6 +321,16 @@ We can create a table to compare the mean days where mental health was not good 
 ```{r}
 means <- tapply(brfss$daysmenthlthnotgood, brfss$bmi_category, mean, na.rm = TRUE)
 means
+plot(means, 
+      main = "Mean Poor Mental Health Days Across BMI Categories",
+      xlab = "BMI Category",
+      ylab = "Mean Days of Poor Mental health",
+      ylim = c(3, 6.5),
+      xlim = c(0.5, 4.5))
+
+text(1:length(means), means,
+     labels = paste(names(means), round(means, 2), sep = "\n"),
+     pos = 3)
 ```
 
 The BMI category that corresponds to the greatest average days respondents reported poor mental health are those who are categorized as Underweight. From greatest average days reported poor mental health to fewest average days reported: Underweight, Obese, Overweight, Healthy. 
@@ -369,4 +379,3 @@ r
 ```
 
 Next, we can use the coefficient of determination to find how well our linear model fits the actual data. We find that the adjusted R-squared value is 0.001756, giving us an R value of 0.04190465. While there is a positive correlation between the number of children and a respondent's reported number of poor mental health days, considering the scale between -1 and 1, this relationship is very weak. This indicates that while there is statistical evidence of a real and positive impact, having another child does not have a significant impact a person's number of poor mental health days.
- 
