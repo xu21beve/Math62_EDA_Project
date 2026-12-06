@@ -151,8 +151,8 @@ $H_a: \mu_1 - \mu_2 \leq 0$
 
 ```{r question 3}
 # First, let's find the sample std and size for each of our two sample groups
-col1 <- brfss$sleeptime[brfss$sleeptime < 6]
-col2 <- brfss$sleeptime[brfss$sleeptime >= 6]
+col1 <- brfss$daysmenthlthnotgood[brfss$sleeptime < 6 & !is.na(brfss$sleeptime)]
+col2 <- brfss$daysmenthlthnotgood[brfss$sleeptime >= 6 & !is.na(brfss$sleeptime)]
 
 n1 <- length(col1)
 n2 <- length(col2)
@@ -160,7 +160,7 @@ n1
 n2
 n1 + n2
 
-t.test(col1, col2, alternative="less")
+t.test(col1, col2, alternative="greater")
 ```
 
 Before we interpret our results, let's check our assumptions: 

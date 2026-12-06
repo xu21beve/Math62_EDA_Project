@@ -54,8 +54,8 @@ sum(brfss$medcost == "No", na.rm=TRUE) # Respondents who have not
 lm_robust(daysmenthlthnotgood ~ medcost_bin * daysphyshlthnotgood, data=brfss)
 
 # Using lm to do residuals plots
-lm <- lm(daysmenthlthnotgood ~ medcost_bin * daysphyshlthnotgood, data=brfss)
-plot(lm, which=1)
+lm_model <- lm(daysmenthlthnotgood ~ medcost_bin * daysphyshlthnotgood, data=brfss)
+plot(lm_model, which=1)
 
 # Number of non-NA values
 sum(!(is.na(brfss$medcost) | is.na(brfss$daysphyshlthnotgood) | is.na(brfss$daysphyshlthnotgood)))
@@ -65,7 +65,7 @@ pct_inc_cost <- 0.041/0.277 * 100
 pct_inc_cost
 ```
 
-Our linear model of $y$ number of bad mental health days (capped from 0-20 days), considering factors of $x_1$, whether respondents did not see a doctor when they needed to because of cost barriers (in the preceding 12 months), $x_2$ number of bad physical health days (capped from 0-30 days), and $x_3$, the interaction factor between the two previous factors, is as follows: 
+Our linear model of $y$ number of bad mental health days (capped from 0-30 days), considering factors of $x_1$, whether respondents did not see a doctor when they needed to because of cost barriers (in the preceding 12 months), $x_2$ number of bad physical health days (capped from 0-30 days), and $x_3$, the interaction factor between the two previous factors, is as follows: 
 
 $y=2.70 + 4.90x_1 + 0.277x_2 + 0.041x_3$
 
@@ -79,13 +79,50 @@ iii. Since we are assuming that the BRFSS data was collected randomly and proces
 
 iv. Since our sample size in both the group which has and has not faced cost barriers to receiving medical treatment is significantly larger than 30 (28282 and 323862 US residents), we can appeal to the central limit theorem to assert that our sample means are approximately normally distributed. 
 
-Now, we can interpret our linear model. Because all our factors have p-values of <0.05, we have significant evidence to support the claim that the true coefficients in a linear model with the same outcome/predictors for all US residents, $\beta_1, \beta_2, \beta_3$, are equal to our estimated coefficients. Moreover, the 95% CI for $b_3$ (the coefficient for our interaction factor) doesn't include 0. Thus, we can state the following: 
+Now, we can interpret our linear model. Because all our factors have p-values of <0.05, we have significant evidence to support the claim that the true coefficients in a linear model with the same outcome/predictors for all US residents, $\beta_1, \beta_2, \beta_3$, are nonzero. Moreover, the 95% CI for $b_3$ (the coefficient for our interaction factor) doesn't include 0. Thus, we can state the following: 
 
 a. For a US resident who has not missed prescribed medical treatment due to cost barriers, a one-day increase in number of bad physical health days in 2022 predicts a 0.277-day increase in number of bad mental health days.
 
 b. The 95% CI for $b_3$ (the coefficient for our interaction factor) is $[0.027, 0.056]$, which doesn't include 0. Thus, we have significant evidence to support the claim that a one-day increase in number of bad physical health days for US residents who have faced cost barriers to receiving prescribed treatment in 2022 predicts a different (0.041 days greater) increase in number of bad mental health days, compared to residents who have not faced cost barriers (see part a). This is a 14% greater predicted increase per day of bad physical health, compared to residents who have not faced cost barriers.
-
 Therefore, US residents who have faced cost barriers to receiving prescribed treatment in 2022 have a different and 14% greater regression coefficient (greater predicted increase in outcome for the same increase in predictor) for number of bad physical health days in a linear regression model predicting number of bad mental health days. 
+
+Graphs: 
+
+```{r}
+library(ggplot2)
+
+b <- coef(lm_model)
+x <- 0:30
+
+slopes_df <- data.frame(
+  phys_days = rep(x, 2),
+  ment_days = c(b["(Intercept)"] + b["daysphyshlthnotgood"] * x,
+                (b["(Intercept)"] + b["medcost_bin"]) +
+                  (b["daysphyshlthnotgood"] + b["medcost_bin:daysphyshlthnotgood"]) * x),
+  group = rep(c("No cost barrier", "Faced cost barrier"), each = length(x))
+)
+
+ggplot(slopes_df, aes(x = phys_days, y = ment_days, color = group)) +
+  geom_line(linewidth = 1.1) +
+  annotate("text", x = 22, y = b["(Intercept)"] + b["daysphyshlthnotgood"] * 22 - 1.2,
+           label = sprintf("slope = %.3f", b["daysphyshlthnotgood"]), color = "#1f77b4") +
+  annotate("text", x = 22, y = b["(Intercept)"] + b["medcost_bin"] +
+             (b["daysphyshlthnotgood"] + b["medcost_bin:daysphyshlthnotgood"]) * 22 + 1.2,
+           label = sprintf("slope = %.3f",
+                           b["daysphyshlthnotgood"] + b["medcost_bin:daysphyshlthnotgood"]),
+           color = "#d62728") +
+  scale_color_manual(values = c("No cost barrier" = "#1f77b4",
+                                "Faced cost barrier" = "#d62728")) +
+  scale_x_continuous(limits = c(0, 30), breaks = seq(0, 30, 5)) +
+  scale_y_continuous(limits = c(0, 30), breaks = seq(0, 30, 5)) +
+  labs(title = "Predicted Bad Mental Health Days vs. Bad Physical Health Days",
+       subtitle = "By cost-barrier status (BRFSS 2022, interaction model)",
+       x = "Bad physical health days (past 30 days)",
+       y = "Predicted bad mental health days",
+       color = "Cost barrier to care") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
 
 3. Do US residents who sleep an average of less than 6 hours every 24 hours report a higher average numbers of days where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours?
 
@@ -97,8 +134,8 @@ $H_a: \mu_1 - \mu_2 \leq 0$
 
 ```{r question 3}
 # First, let's find the sample std and size for each of our two sample groups
-col1 <- brfss$sleeptime[brfss$sleeptime < 6]
-col2 <- brfss$sleeptime[brfss$sleeptime >= 6]
+col1 <- brfss$daysmenthlthnotgood[brfss$sleeptime < 6 & !is.na(brfss$sleeptime)]
+col2 <- brfss$daysmenthlthnotgood[brfss$sleeptime >= 6 & !is.na(brfss$sleeptime)]
 
 n1 <- length(col1)
 n2 <- length(col2)
@@ -106,7 +143,7 @@ n1
 n2
 n1 + n2
 
-t.test(col1, col2, alternative="less")
+t.test(col1, col2, alternative="greater")
 ```
 
 Before we interpret our results, let's check our assumptions: 
@@ -118,3 +155,74 @@ ii. Since our sample size in each group is significantly larger than 30 (41845 a
 iii. Since we used Welch's two-sample t-test, we don't need our two sample groups to have equal variances.
 
 Now, we can evaluate our hypotheses: Our Welch Two Sample t-test yielded a p-value of less than 2.2e-16, which is much less than a typical significance value of 0.05. As such, we can reject the null hypothesis, and we have significant evidence to support our alternative hypothesis that US residents who sleep an average of less than 6 hours every 24 hours reported a higher average numbers of days in 2022 where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours. 
+
+
+
+3. Do US residents who sleep an average of less than 6 hours every 24 hours report a higher average number of days where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours?
+
+To evaluate this claim, let's conduct a two-sample t-test, where $\mu_1$ is the average number of days of bad mental health for US residents sleeping an average of less than 6 hours every 24 hours, and $\mu_2$ is the average number of days of bad mental health for US residents sleeping an average of at least 6 hours every 24 hours. Our null and alternative hypotheses are as follows:
+
+$H_0: \mu_1 - \mu_2 \leq 0$
+
+$H_a: \mu_1 - \mu_2 > 0$
+
+Before we interpret our results, let's check our assumptions:
+
+i. Independence within and across each sample: Since we are assuming that the BRFSS data was collected randomly, and because our sample size of `r format(n1 + n2, big.mark = ",")` is less than 10% of the full population of US residents, we can say that we have independence within and across our two sample groups.
+
+ii. Since our sample size in each group is significantly larger than 30 (`r format(n1, big.mark = ",")` and `r format(n2, big.mark = ",")` US residents), we can appeal to the central limit theorem to assert that our sample means are approximately normally distributed.
+
+iii. Since we used Welch's two-sample t-test, we don't need our two sample groups to have equal variances.
+
+Now, we can evaluate our hypotheses: US residents sleeping less than 6 hours reported an average of `r round(mean(col1), 2)` bad mental health days, compared to `r round(mean(col2), 2)` days for those sleeping at least 6 hours. Our Welch two-sample t-test yielded a p-value of `r format.pval(tt$p.value, digits = 3)`, which is less than a typical significance level of 0.05. As such, we can reject the null hypothesis, and we have significant evidence to support our alternative hypothesis that US residents who sleep an average of less than 6 hours every 24 hours reported a higher average number of days in 2022 where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours.
+
+
+
+Graphs:
+```{r question 3}
+library(ggplot2)
+
+# Keep only respondents with both sleep time and mental health days recorded
+sleep_df <- brfss[!is.na(brfss$sleeptime) & !is.na(brfss$daysmenthlthnotgood), ]
+sleep_df$sleep_group <- factor(ifelse(sleep_df$sleeptime < 6, "< 6 hours", "≥ 6 hours"),
+                               levels = c("< 6 hours", "≥ 6 hours"))
+
+# Bad mental health days for each sleep group
+col1 <- sleep_df$daysmenthlthnotgood[sleep_df$sleep_group == "< 6 hours"]
+col2 <- sleep_df$daysmenthlthnotgood[sleep_df$sleep_group == "≥ 6 hours"]
+
+n1 <- length(col1)
+n2 <- length(col2)
+n1
+n2
+n1 + n2
+
+tt <- t.test(col1, col2, alternative = "greater")
+tt
+
+# Group means, standard errors, and 95% CIs for the bar plot
+summary_df <- data.frame(
+  sleep_group = factor(c("< 6 hours", "≥ 6 hours"), levels = c("< 6 hours", "≥ 6 hours")),
+  mean_ment   = c(mean(col1), mean(col2)),
+  n           = c(n1, n2),
+  se          = c(sd(col1) / sqrt(n1), sd(col2) / sqrt(n2))
+)
+summary_df$ci_lower <- summary_df$mean_ment - qt(0.975, summary_df$n - 1) * summary_df$se
+summary_df$ci_upper <- summary_df$mean_ment + qt(0.975, summary_df$n - 1) * summary_df$se
+summary_df
+
+ggplot(summary_df, aes(x = sleep_group, y = mean_ment, fill = sleep_group)) +
+  geom_col(width = 0.6) +
+  geom_errorbar(aes(ymin = ci_lower, ymax = ci_upper), width = 0.15, linewidth = 0.8) +
+  geom_text(aes(y = ci_upper, label = sprintf("%.2f days\n(n = %s)", mean_ment,
+                                              format(n, big.mark = ","))),
+            vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("< 6 hours" = "#d62728", "≥ 6 hours" = "#1f77b4")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.2))) +
+  labs(title = "Mean Bad Mental Health Days by Average Sleep Duration",
+       subtitle = "BRFSS 2022; error bars show 95% confidence intervals",
+       x = "Average sleep per 24 hours",
+       y = "Mean bad mental health days (past 30 days)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
