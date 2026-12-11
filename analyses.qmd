@@ -82,12 +82,12 @@ i. Let's start with our residuals plot (Fig. #), to verify that our errors are i
   - Our residuals have mean 0 across predicted outcome values. 
   - Our residuals don't appear to have equal variance across predicted outcome values. Thus, we will use ```lm_robust``` to perform linear regression. 
   - Our residuals are clearly bounded by min/max lines with equations of $e_i=0-\hat{y}$ and $e_i=30-\hat{y}$. Recall that our outcome of number of bad mental health days is capped from 0-30 days. As such, because residual $= y_i - \hat{y}$, we know that the lower limit for residuals has a -1 slope ($e_i = 0 - \hat{y}$), while the upper limit also has a -1 slope ($e_i = 30 - \hat{y}$). Thus, it is reasonable to consider this downward trend as an artifact of the number of bad mental health days data, rather than of the relationship between our predictors and response variable. Accounting for this feature, our errors appear randomly distributed within the bounded ranges, and don't exhibit any particular shape/pattern, which would suggest that a linear model does represent this data well. 
-ii. Now, that we can say our linear regression model holds, we need to check that all our correlation coefficients are statistically significant. To do this, we ran 4 1-sample t-tests, for each correlation coefficient, with a significance value of 0.05/4, because we need to apply Bonferroni correction for each test we perform. 
+ii. Now that we can say our linear regression model holds, we need to check that all our correlation coefficients are statistically significant. To do this, we ran 4 1-sample t-tests, for each correlation coefficient, with a significance value of 0.05/4, because we need to apply Bonferroni correction for each test we perform. 
   - Note that we have satisfied the assumption that sample mean of errors is approximately normal, because we have sample sizes of 28,282 and 32,3862, respectively, for each group of US residents responding "yes" or "no" to cost barrier status. Thus, we can appeal to CLT to verify normality of sample mean of errors. 
   - Note that our 1-sample t-test hypotheses are: 
       $H_0: \beta_j = 0, j \in \{0, 1, 2, 3\}$
       $H_a: \beta_j \neq 0$
-Running our t-tests, we find that all coefficients have p-values of <0.0125, and thus we can reject our null hypothesis and we have significant evidence to support that linear model is statistically significant. 
+Running our t-tests, we find that all coefficients have p-values of <0.0125, and thus we can reject our null hypothesis and we have significant evidence to support that the linear model is statistically significant. 
 
 Now, we can interpret our linear model. Since we have significant evidence to support that our model correlation coefficients are nonzero, and that the 95% CI for $b_3$ (the coefficient for our interaction factor) doesn't include 0, we can state the following: 
 
@@ -95,7 +95,7 @@ a. For a US resident who has not missed prescribed medical treatment due to cost
 
 b. The 95% CI for $b_3$ (the coefficient for our interaction factor) is $[0.027, 0.056]$, which doesn't include 0. Thus, we have significant evidence to support the claim that a one-day increase in number of bad physical health days for US residents who have faced cost barriers to receiving prescribed treatment in 2022 predicts a different (0.041 days or 14% greater) increase in number of bad mental health days, compared to residents who have not faced cost barriers (see part a).
 
-c. The $R^2$ value of our regression model is 0.1287, meaning our model explains 12.87% of the variation in number of bad mental health days. 
+c. The $R^2$ value of our regression model is 0.1287, meaning our model explains 12.87% of the variation in the number of bad mental health days. 
 
 Therefore, US residents who have faced cost barriers to receiving prescribed treatment in 2022 have a different and 14% greater regression coefficient (greater predicted increase in outcome for the same increase in predictor) for number of bad physical health days in a linear regression model predicting number of bad mental health days. 
 
