@@ -1,31 +1,30 @@
 ---
 title: "Appendix"
-author: "Math 62 - Fall 2026"
-format:
-  pdf:
-    knitr:
-      opts_chunk: 
-        out-width: "60%"
-        fig-align: "center"
-        size: "scriptsize"
-    fontsize: 10pt
-    toc: false
-    toc-params: "allowframebreaks"
-    include-in-header:
-      - text: |
-          \usepackage{etoolbox}
-          \usepackage{hyperref}
-          
-execute:
-  echo: true
-  warning: false
-  message: false
-  eval: true
+subtitle: "Math 62 - Fall 2026"
+author: "Evelyn Law, Reagan Orkins, Beverly Xu"
+number-sections: false
 
 fig-align: center
 fig-height: 6
 fig-width: 8
+
+include-in-header: 
+   text: |
+     \usepackage{fvextra}
+     \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+     \DefineVerbatimEnvironment{OutputCode}{Verbatim}{breaklines,commandchars=\\\{\}}
+format: pdf
 ---
+
+\newcommand{\real}{\mathbb{R}}
+\newcommand{\nimplies}{\centernot\implies}
+\newcommand{\e}{\mathbb{E}}
+\setcounter{section}{-1}
+
+::: {.content-hidden when-format="latex"}
+\DeclareMathOperator*{\argmin}{\arg\!\min}
+\DeclareMathOperator*{\argmax}{\arg\!\max}
+:::
 
 ```{r setup, include=FALSE}
 library(kernlab)
