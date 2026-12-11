@@ -293,7 +293,7 @@ $H_0: \mu_1 - \mu_2 < 0$
 
 $H_a: \mu_1 - \mu_2 \geq 0$
 
-```{r question 3}
+```{r sleep-analysis}
 # Keep only respondents with both sleep time and mental health days recorded
 sleep_df <- brfss[!is.na(brfss$sleeptime) & !is.na(brfss$daysmenthlthnotgood), ]
 sleep_df$sleep_group <- factor(ifelse(sleep_df$sleeptime < 6, "< 6 hours", "≥ 6 hours"),
@@ -361,7 +361,7 @@ $H_0: \mu_1 - \mu_2 > 0$
 
 $H_a: \mu_1 - \mu_2 \leq 0$
 
-```{r question 3}
+```{r sleep-test}
 # First, let's find the sample std and size for each of our two sample groups
 col1 <- brfss$daysmenthlthnotgood[brfss$sleeptime < 6 & !is.na(brfss$sleeptime)]
 col2 <- brfss$daysmenthlthnotgood[brfss$sleeptime >= 6 & !is.na(brfss$sleeptime)]
