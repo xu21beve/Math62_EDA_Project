@@ -43,11 +43,11 @@ brfss <- read.csv("brfss2022_m62.csv", stringsAsFactors=TRUE)
 
 {{< pagebreak >}}
 
-##Question 1: 
+## Question 1: 
 
 Is there a difference in average days where mental health is not good for respondents across each of the BMI categories for adults. 
 
-To compare the different across each of the BMI categories, we categorize them according to this metric from the CDC:
+To compare the differences across each of the BMI categories, we categorize them according to this metric from the CDC:
 
 - 1. Underweight: Less than 18.5
 - 2. Healthy Weight: 18.5 to less than 25
@@ -66,9 +66,9 @@ brfss$bmi_category[which(brfss$bmi >= 25 & brfss$bmi < 30)] <- "Overweight"
 brfss$bmi_category[which(brfss$bmi >= 30)] <- "Obese"
 ```
 
-We can perform an Anova F-test to see if there is a difference in the average days where respondent's mental health is not good across each of these four BMI categories. 
+We can perform an ANOVA F-test to see if there is a difference in the average days where respondents' mental health is not good across each of these four BMI categories. 
 
-We first state the null and alterantive hypothesis:
+We first state the null and alternative hypothesis:
 
 - $H_0: \mu_1 = \mu_2 = \mu_3 = \mu_4$
 - $H_a:$ At least one $\mu_i$ is different
@@ -81,19 +81,19 @@ Assuming that each respondent answered once, and number of days one person's men
 table(brfss$bmi_category)
 ```
 
-The minimum number of obervations for a BMI category is greater than the standard baseline value to apply the CLT. We can assume normal distribution of the sample means within each category under the CLT. 
+The minimum number of observations for a BMI category is greater than the standard baseline value to apply the CLT. We can assume normal distribution of the sample means within each category under the CLT. 
 
 ```{r}
 oneway.test(daysmenthlthnotgood ~ bmi_category, data=brfss)
 ```
 
-The p-value is 2.2e-16, which is approximately 0 and less than the significance level of 0.05. We reject the null hypothesis. There is sufficient statistical evidence that at least one mean of average days where respondent's mental health is not good in a BMI category is different. 
+The p-value is 2.2e-16, which is approximately 0 and less than the significance level of 0.05. We reject the null hypothesis. There is sufficient statistical evidence that at least one mean of average days where respondents' mental health is not good in a BMI category is different. 
 
 Therefore, we conclude that yes, there is a difference in average days where mental health is not good for respondents across each of the BMI categories for adults. 
 
 {{< pagebreak >}}
 
-##Question 2:
+## Question 2:
 
 Do US residents who faced cost barriers when trying to receive medical treatment demonstrate a stronger correlation between number of bad mental health days and number of bad physical health days, compared to residents who didn’t face cost barriers? 
 
@@ -129,13 +129,13 @@ Our linear model of $y$ number of bad mental health days (capped from 0-30 days)
 
 $y=2.70 + 4.90x_1 + 0.277x_2 + 0.041x_3$
 
-Prior to interpretting our factors, we should check our assumptions. Since this multiple linear regression with an interaction factor is an equivalent analysis to two simple linear regressions, with number of bad mental mental health days as the response and number of bad physical health days as the predictor variable, but of two distinct sample groups (delineated by cost barrier status), we can check our assumptions by examining both simple linear regressions' assumptions:
+Prior to interpreting our factors, we should check our assumptions. Since this multiple linear regression with an interaction factor is an equivalent analysis to two simple linear regressions, with number of bad mental health days as the response and number of bad physical health days as the predictor variable, but of two distinct sample groups (delineated by cost barrier status), we can check our assumptions by examining both simple linear regressions' assumptions:
 
 i. Let's start with our residuals plot (Fig. #), to verify that our errors are independent of our predicted outcome value.
   - Our residuals have mean 0 across predicted outcome values. 
   - Our residuals don't appear to have equal variance across predicted outcome values. Thus, we will use ```lm_robust``` to perform linear regression. 
   - Our residuals are clearly bounded by min/max lines with equations of $e_i=0-\hat{y}$ and $e_i=30-\hat{y}$. Recall that our outcome of number of bad mental health days is capped from 0-30 days. As such, because residual $= y_i - \hat{y}$, we know that the lower limit for residuals has a -1 slope ($e_i = 0 - \hat{y}$), while the upper limit also has a -1 slope ($e_i = 30 - \hat{y}$). Thus, it is reasonable to consider this downward trend as an artifact of the number of bad mental health days data, rather than of the relationship between our predictors and response variable. Accounting for this feature, our errors appear randomly distributed within the bounded ranges, and don't exhibit any particular shape/pattern, which would suggest that a linear model does represent this data well. 
-ii. Now, that we can say our linear regression model holds, we need to check that all our correlation coefficients are statistically significant. To do this, we ran 4 1-sample t-tests, for each correlation coefficient, with a significance value of 0.05/4, because we need to apply Bonferroni correction for each test we perform. 
+ii. Now that we can say our linear regression model holds, we need to check that all our correlation coefficients are statistically significant. To do this, we ran 4 1-sample t-tests, for each correlation coefficient, with a significance value of 0.05/4, because we need to apply Bonferroni correction for each test we perform. 
   - Note that we have satisfied the assumption that sample mean of errors is approximately normal, because we have sample sizes of 28,282 and 32,3862, respectively, for each group of US residents responding "yes" or "no" to cost barrier status. Thus, we can appeal to CLT to verify normality of sample mean of errors. 
   - Note that our 1-sample t-test hypotheses are: 
       $H_0: \beta_j = 0, j \in \{0, 1, 2, 3\}$
@@ -191,7 +191,7 @@ ggplot(slopes_df, aes(x = phys_days, y = ment_days, color = group)) +
 
 {{< pagebreak >}}
 
-##Question 3:
+## Question 3:
 
 Is there a significant difference in days where respondents’ mental health was bad across different income brackets?
 
@@ -216,9 +216,9 @@ First we need to state our hypotheses for each pair of mean days of poor mental 
 $$H_0:  \mu_1 = \mu_2 $$
 $$H_A:  \mu_1 \neq \mu_2 $$
 
-Next we need to state and verify the necessary assumptions needed to run this type to test. We need to assume independence of the data within and between each income category and normality of the number of days within the category as well. Both of these conditions are satisfied as we have verified them for the previous ANOVA test we ran.
+Next we need to state and verify the necessary assumptions needed to run this type of test. We need to assume independence of the data within and between each income category and normality of the number of days within the category as well. Both of these conditions are satisfied as we have verified them for the previous ANOVA test we ran.
 
-Now, we want to run a pairwise Welch's t-test, which will allow us to compare the p-values of the mental health in each group. We also need to use the bonferroni correction to compensate for the greater rise of type one errors due to the number of pairwise tests we are running.
+Now, we want to run a pairwise Welch's t-test, which will allow us to compare the p-values of the mental health in each group. We also need to use the Bonferroni correction to compensate for the greater rise of Type I errors due to the number of pairwise tests we are running.
 
 ```{r}
 pairwise.t.test(x = brfss$daysmenthlthnotgood, g = brfss$income, p.adjust.method = "bonferroni", pool.sd = FALSE)
@@ -246,15 +246,15 @@ plot(means, main = "Mean bad mental days in last 30 days vs Income", ylab = "Bad
 axis(1, at = seq_along(means), labels = names(means), las = 2)
 ```
 
-This graph shows a negative relationship between days of poor mental health and income. Therefore, we can gather that people who have more income tend to have less bad mental health days. This could be due to a variety of factors. People with more income might be able to afford better mental health care, while lower income groups cannot. If someone had more money they also might be able to take time off of work or spend money on experiences or possessions to make them happier. Additionally, individuals who have a greater income might spend less time worrying about their finances, which is a very real concern of people who are struggling financially. As these are only some of the possible reasons for this trend, we cannot conclude anything about the cause of this trend and more research would be needed. But we are able to conclude that lower income is correlated with worse mental health.
+This graph shows a negative relationship between days of poor mental health and income. Therefore, we can gather that people who have more income tend to have fewer bad mental health days. This could be due to a variety of factors. People with more income might be able to afford better mental health care, while lower income groups cannot. If someone had more money they also might be able to take time off of work or spend money on experiences or possessions to make them happier. Additionally, individuals who have a greater income might spend less time worrying about their finances, which is a very real concern of people who are struggling financially. As these are only some of the possible reasons for this trend, we cannot conclude anything about the cause of this trend and more research would be needed. But we are able to conclude that lower income is correlated with worse mental health.
 
 {{< pagebreak >}}
 
-##Question 4:
+## Question 4:
 
 Is there a relationship between the number of children and the number of days of mental health not good in the last month?
 
-We can use a simple linear regression model to determine how the number of children respondents have relate to the number of days where their mental health was not good in the last month. Under the linear regression t-test where $Y_i = \beta_0 + \beta_1X_i + \epsilon_i$, the response variable $Y_i$ is the number of days a respondent's mental health was not good in the past month while the predictor variable $X_i$ is the number of children that a corresponding respondent has. For a simple linear regression model, the assumptions of linear regression are linearity, observations are independent and the expected value of the errors is zero for each value of $X_i$. Since we use `lm_robust`, we do not need to account for equal variance. 
+We can use a simple linear regression model to determine how the number of children respondents have relates to the number of days where their mental health was not good in the last month. Under the linear regression t-test where $Y_i = \beta_0 + \beta_1X_i + \epsilon_i$, the response variable $Y_i$ is the number of days a respondent's mental health was not good in the past month while the predictor variable $X_i$ is the number of children that a corresponding respondent has. For a simple linear regression model, the assumptions of linear regression are linearity, observations are independent and the expected value of the errors is zero for each value of $X_i$. Since we use `lm_robust`, we do not need to account for equal variance. 
 
 The null hypothesis is that there is no linear relationship between the response and predictor variable. The alternative hypothesis is that there is a linear relationship between the two variables.
 
@@ -280,12 +280,12 @@ plot(fitted(model), residuals(model),
 abline(h=0, col = "red")
 ```
 
-Despite obtaining a statistically significant p-value, we cannot use this value to confidently evaluate the relationship between the number of children a respondent has with their reported number of poor mental days using `lm_robust` as the linearity assumption is not satisfied. We see this in the residual plot, which suggests a pattern of parallel descending linear lines, indicating that the linear regression model assumption does not hold. While this doesn’t mean that there is or is not a relationship between number of children and poor mental health days a respondent has, it just indicates that using a linear model is not necessarily the most ideal method in examining the relationship between these two variables. 
+Despite obtaining a statistically significant p-value, we cannot use this value to confidently evaluate the relationship between the number of children a respondent has with their reported number of poor mental health days using `lm_robust` as the linearity assumption is not satisfied. We see this in the residual plot, which suggests a pattern of parallel descending linear lines, indicating that the linear regression model assumption does not hold. While this doesn’t mean that there is or is not a relationship between number of children and poor mental health days a respondent has, it just indicates that using a linear model is not necessarily the most ideal method in examining the relationship between these two variables. 
 
 {{< pagebreak >}}
-##Question 4:
+## Question 4:
 
-Do US residents who sleep an average of less than 6 hours every 24 hours report a higher average numbers of days where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours?
+Do US residents who sleep an average of less than 6 hours every 24 hours report a higher average number of days where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours?
 
 To evaluate this claim, let's conduct a Welch's two-sample t-test, where $\mu_1$ is the average number of days of bad mental health for US residents sleeping an average of less than 6 hours every 24 hours, and $\mu_2$ the average number of days of bad mental health for US residents sleeping an average of at least 6 hours every 24 hours, and our null and alternative hypotheses are as follows: 
 
@@ -347,13 +347,13 @@ ii. Since our sample size in each group is significantly larger than 30 (41845 a
 
 iii. Since our sample means for each group are 58 and 131 days$^2$, we used Welch's adjustment for unequal variances. Thus, we don't need our two sample groups to have equal variances.
 
-Now, we can evaluate our hypotheses: Our Welch Two Sample t-test yielded a p-value of less than 2.2e-16, which is much less than a typical significance value of 0.05. As such, we can reject the null hypothesis, and we have significant evidence to support our alternative hypothesis that US residents who sleep an average of less than 6 hours every 24 hours reported a higher average numbers of days in 2022 where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours. Note that this result is also practically significant (our bar plot indicates a difference of 5 days in our sample means).
+Now, we can evaluate our hypotheses: Our Welch Two Sample t-test yielded a p-value of less than 2.2e-16, which is much less than a typical significance value of 0.05. As such, we can reject the null hypothesis, and we have significant evidence to support our alternative hypothesis that US residents who sleep an average of less than 6 hours every 24 hours reported a higher average number of days in 2022 where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours. Note that this result is also practically significant (our bar plot indicates a difference of 5 days in our sample means).
 
 {{< pagebreak >}}
 
-##Question 5:
+## Question 5:
 
-Do US residents who sleep an average of less than 6 hours every 24 hours report a higher average numbers of days where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours?
+Do US residents who sleep an average of less than 6 hours every 24 hours report a higher average number of days where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours?
 
 To evaluate this claim, let's conduct a two-sample t-test, where $\mu_1$ is the average number of days of bad mental health for US residents sleeping an average of less than 6 hours every 24 hours, and $\mu_2$ the average number of days of bad mental health for US residents sleeping an average of at least 6 hours every 24 hours, and our null and alternative hypotheses are as follows: 
 
@@ -383,11 +383,11 @@ ii. Since our sample size in each group is significantly larger than 30 (41845 a
 
 iii. Since we used Welch's two-sample t-test, we don't need our two sample groups to have equal variances.
 
-Now, we can evaluate our hypotheses: Our Welch Two Sample t-test yielded a p-value of less than 2.2e-16, which is much less than a typical significance value of 0.05. As such, we can reject the null hypothesis, and we have significant evidence to support our alternative hypothesis that US residents who sleep an average of less than 6 hours every 24 hours reported a higher average numbers of days in 2022 where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours. 
+Now, we can evaluate our hypotheses: Our Welch Two Sample t-test yielded a p-value of less than 2.2e-16, which is much less than a typical significance value of 0.05. As such, we can reject the null hypothesis, and we have significant evidence to support our alternative hypothesis that US residents who sleep an average of less than 6 hours every 24 hours reported a higher average number of days in 2022 where their mental health was bad, compared to US residents who sleep an average of at least 6 hours every 24 hours. 
 
 {{< pagebreak >}}
 
-##Question 6:
+## Question 6:
 
 Do respondents who have been diagnosed with depression report different mean days with bad mental health compared to respondents who have not been diagnosed?
 
@@ -415,4 +415,4 @@ After evaluating the results of this test, we can come to the conclusion that, y
 boxplot(daysmenthlthnotgood ~ depress, data=brfss, main = "Bad mental health days in last 30 days vs Depression Diagnosis", xlab = "Diagnosed with Depression", ylab = "Bad mental health days")
 ```
 
-Analyzing this graph, we can see that the mean bad mental health days for the group who had been diagnosed with depression is greater than the mean for the people who had not been diagnosed with depression. Therefore, we can conclude that people who have been diagnosed with depression tended to have more days with poor mental health in the last 30 days than the people who were not diagnosed. However, it is important to note that this statement does not include everyone in each of the groups, just the general trend. As we can see the spread of the data in both groups is the same, and the ranges of the middle 50% of people in the groups overlap. The outliers in the group who have not been diagnosed with depression might be people who have not had the means to be diagnosed or who just had a particularly bad month. For the people in the depression group, the responses with a low number of bad mental health days might be from people who have already recovered from depression. We can surmise this since the respondents in this data set were asked if they ever told they had depression, so the respondent might be recovered from depression. Overall, we can see that being diagnosed with depression is associated with more days with poor mental health. However, this does not cover the full picture, so in the following questions we hope to better understand how other lifestyle factors also relate to mental health.
+Analyzing this graph, we can see that the mean bad mental health days for the group who had been diagnosed with depression is greater than the mean for the people who had not been diagnosed with depression. Therefore, we can conclude that people who have been diagnosed with depression tended to have more days with poor mental health in the last 30 days than the people who were not diagnosed. However, it is important to note that this statement does not include everyone in each of the groups, just the general trend. As we can see the spread of the data in both groups is the same, and the ranges of the middle 50% of people in the groups overlap. The outliers in the group who have not been diagnosed with depression might be people who have not had the means to be diagnosed or who just had a particularly bad month. For the people in the depression group, the responses with a low number of bad mental health days might be from people who have already recovered from depression. We can surmise this since the respondents in this data set were asked if they were ever told they had depression, so the respondent might have recovered from depression. Overall, we can see that being diagnosed with depression is associated with more days with poor mental health. However, this does not cover the full picture, so in the following questions we hope to better understand how other lifestyle factors also relate to mental health.
