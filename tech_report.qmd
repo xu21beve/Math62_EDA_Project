@@ -316,23 +316,14 @@ The p-value is 2.2e-16, which is approximately 0 and less than the significance 
 
 Therefore, we conclude that yes, there is a difference in average days where mental health is not good for respondents across each of the BMI categories for adults. 
 
-We can create a table to compare the mean days where mental health was not good for respondents in each of the BMI categories. 
+6. Is there a relationship between the number of children and the number of days of mental health not good in the last month?
 
-```{r}
-means <- tapply(brfss$daysmenthlthnotgood, brfss$bmi_category, mean, na.rm = TRUE)
-means
-```
-
-The BMI category that corresponds to the greatest average days respondents reported poor mental health are those who are categorized as Underweight. From greatest average days reported poor mental health to fewest average days reported: Underweight, Obese, Overweight, Healthy. 
-
-6. How does the number of children respondents relate to the number of days of mental health not good in the last month?
-
-We can use a simple linear regression model to determine how the number of children respondents have relate to the number of days where their mental health was not good in the last month. Under the linear regression t-test where $Y_i = \beta_0 + \beta_1X_i + \epsilon_i$, the response variable $Y_i$ is the number of days a respondent's mental health was not good in the past month while the predictor variable $X_i$ is the number children that corresponding respondent has. With linear regression, we assume the observations are independent and the expected value of the errors is zero for each value of $X_i$. Since we use `lm_robust`, we do not need to account for homoscedasticity. 
+We can use a simple linear regression model to determine how the number of children respondents have relate to the number of days where their mental health was not good in the last month. Under the linear regression t-test where $Y_i = \beta_0 + \beta_1X_i + \epsilon_i$, the response variable $Y_i$ is the number of days a respondent's mental health was not good in the past month while the predictor variable $X_i$ is the number of children that a corresponding respondent has. For a simple linear regression model, the assumptions of linear regression are linearity, observations are independent and the expected value of the errors is zero for each value of $X_i$. Since we use `lm_robust`, we do not need to account for equal variance. 
 
 The null hypothesis is that there is no linear relationship between the response and predictor variable. The alternative hypothesis is that there is a linear relationship between the two variables.
 
 - $H_0: \beta_1 = 0$
-- $H_a: \beta_1 neq 0$
+- $H_a: \beta_1 \neq 0$
 
 We start by using `lm_robust` to fit a linear model to predict the number of children a respondent has from the number of days their mental health was not good in the past month. 
 
@@ -342,31 +333,25 @@ model <- lm_robust(daysmenthlthnotgood ~ children, data = brfss)
 summary(model)
 ```
 
-We generate a residual plot for our linear model.
+To check the assumption of whether or not our linear regression model holds, we generate a residual plot and a plot of the fitted regression line against the observed data.
 
 ```{r}
 plot(fitted(model), residuals(model),
      main = "Residual Plot",
-     xlab = "Fitted Values",
-     ylab = "Residuals")
+     xlab = "Number of Children",
+     ylab = "Residuals (Poor Mental Health Days)")
 
 abline(h=0, col = "red")
 ```
-
-The residual plot shows many parallel descending linear lines, since the outcome of mental health days not good is bounded between 0 and 30 days. This indicates that a residual plot is not the ideal method of determining if children relate to the number of mental health days not good.
-
-Instead, we can use the information in the table from `lm_robust` to create our linear regression model to determine the relationship between the number of children a respondent has and the corresponding number of days where their mental health was not good in the past month. 
-
-The linear regression model is: $\hat{Y}_i = 4.186 + 0.345X_i$ 
-
-The intercept can be interpreted as a respondent with 0 children is predicted to have around 4.186 days of poor mental health in the past month. The slope can be interpreted as a respondent with an increase in each additional child is predicted to have around a 0.345 day increase in the number of poor mental health days in the past month.
-
-The p-value of the linear regression model is 8.211e-90, which is approximately zero and less than the significance level $\alpha = 0.05$. There is enough statistical evidence of a linear relationship between the number of children and the number of days a respondent's mental health was not good. 
-
 ```{r}
-r <- sqrt(0.001756)
-r
+plot(brfss$children, brfss$daysmenthlthnotgood,
+     main = "Number of Children vs. Poor Mental Health Days",
+     xlab = "Number of Children",
+     ylab = "Number of Poor Mental Health Days",
+     pch = 16,
+     col = rgb(0, 0, 0, 0.1))
+
+abline(coef(model), col = "red", lwd = 3)
 ```
 
-Next, we can use the coefficient of determination to find how well our linear model fits the actual data. We find that the adjusted R-squared value is 0.001756, giving us an R value of 0.04190465. While there is a positive correlation between the number of children and a respondent's reported number of poor mental health days, considering the scale between -1 and 1, this relationship is very weak. This indicates that while there is statistical evidence of a real and positive impact, having another child does not have a significant impact a person's number of poor mental health days.
- 
+The residual plot shows many parallel descending linear lines because the number of reported poor mental health days is bounded between 0 and 30 days. In addition, we find that observed data deviate from the fitted linear regression line, which suggests that a linear regression model does not hold. Despite obtaining a statistically significant p-value, we cannot use this value to confidently evaluate the relationship between the number of children a respondent has with their reported number of poor mental days using `lm_robust` as the linearity assumption is not satisfied. 
