@@ -38,6 +38,10 @@ install.packages("estimatr")
 library(estimatr)
 ```
 
+```{r}
+brfss <- read.csv("brfss2022_m62.csv", stringsAsFactors=TRUE)
+```
+
 {{< pagebreak >}}
 
 ##Question 1: 
@@ -301,4 +305,3 @@ boxplot(daysmenthlthnotgood ~ depress, data=brfss, main = "Bad mental health day
 ```
 
 Analyzing this graph, we can see that the mean bad mental health days for the group who had been diagnosed with depression is greater than the mean for the people who had not been diagnosed with depression. Therefore, we can conclude that people who have been diagnosed with depression tended to have more days with poor mental health in the last 30 days than the people who were not diagnosed. However, it is important to note that this statement does not include everyone in each of the groups, just the general trend. As we can see the spread of the data in both groups is the same, and the ranges of the middle 50% of people in the groups overlap. The outliers in the group who have not been diagnosed with depression might be people who have not had the means to be diagnosed or who just had a particularly bad month. For the people in the depression group, the responses with a low number of bad mental health days might be from people who have already recovered from depression. We can surmise this since the respondents in this data set were asked if they ever told they had depression, so the respondent might be recovered from depression. Overall, we can see that being diagnosed with depression is associated with more days with poor mental health. However, this does not cover the full picture, so in the following questions we hope to better understand how other lifestyle factors also relate to mental health.
-
